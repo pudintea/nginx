@@ -53,6 +53,21 @@ set_real_ip_from 2c0f:f248::/32;
 real_ip_header X-Forwarded-For;
 real_ip_recursive on;
 ```
+Atau bisa juga seperti ini
+```
+{
+    for ip in $(curl -fsS https://www.cloudflare.com/ips-v4); do
+        echo "set_real_ip_from $ip;"
+    done
+
+    for ip in $(curl -fsS https://www.cloudflare.com/ips-v6); do
+        echo "set_real_ip_from $ip;"
+    done
+
+    echo "real_ip_header CF-Connecting-IP;"
+    echo "real_ip_recursive on;"
+} | sudo tee /etc/nginx/conf.d/cloudflare-realip.conf
+```
 
 Buat File :
 ```
