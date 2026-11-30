@@ -95,6 +95,8 @@ server {
     add_header X-XSS-Protection "1; mode=block" always;
 
     location / {
+        limit_req zone=general_limit burst=60 nodelay;
+        limit_conn connection_limit 60;
         # Ganti port 3000 dengan port tempat aplikasi backend Anda berjalan
         proxy_pass http://127.0.0.1:3000;
 
@@ -148,6 +150,36 @@ sudo apt update && sudo apt install --only-upgrade nginx
 ```
 sudo journalctl -u nginx -n 50 --no-pager
 ```
+
+## Hardening Reverse Proxy
+Firewall hanya membatasi koneksi jaringan. Nginx tetap harus mempunyai proteksi di tingkat HTTP.
+Buat konfigurasi global, misalnya:
+```
+sudo nano /etc/nginx/conf.d/security.conf
+```
+Masukan :
+```
+# Hide Nginx version
+server_tokens off;
+
+# Limit request body
+client_max_body_size 60m;
+
+# Timeout protection
+client_header_timeout 15s;
+client_body_timeout 15s;
+send_timeout 30s;
+
+# Basic rate limiting
+limit_req_zone $binary_remote_addr
+    zone=general_limit:10m
+    rate=10r/s;
+
+# Connection limiting
+limit_conn_zone $binary_remote_addr
+    zone=connection_limit:10m;
+```
+
 
 
 ## BY PUDIN SAEPUDIN
