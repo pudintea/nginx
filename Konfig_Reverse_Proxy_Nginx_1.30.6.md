@@ -110,8 +110,10 @@ server {
     add_header X-XSS-Protection "1; mode=block" always;
 
     location / {
+        # Rate Limit
         limit_req zone=general_limit burst=60 nodelay;
         limit_conn connection_limit 60;
+
         # Ganti port 3000 dengan port tempat aplikasi backend Anda berjalan
         proxy_pass http://127.0.0.1:3000;
 
