@@ -50,7 +50,8 @@ set_real_ip_from 2405:8100::/32;
 set_real_ip_from 2a06:98c0::/29;
 set_real_ip_from 2c0f:f248::/32;
 
-real_ip_header X-Forwarded-For;
+# Ambil IP asli pengunjung
+real_ip_header CF-Connecting-IP;
 real_ip_recursive on;
 ```
 Atau bisa juga seperti ini
