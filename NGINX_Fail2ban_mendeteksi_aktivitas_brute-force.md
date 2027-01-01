@@ -68,6 +68,7 @@ action = %(action_)s
 Artinya:
 
 |Parameter | Fungsi|
+|---------|------|
 |maxretry | Maksimal 5 percobaan|
 |findtime | Dalam rentang 60 detik|
 |bantime | IP diblokir selama 1 jam|
