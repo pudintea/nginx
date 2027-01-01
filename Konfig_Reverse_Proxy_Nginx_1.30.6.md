@@ -220,6 +220,10 @@ https://namadomainya.com/check-ip
 Hasilnya harus menunjukkan IP publik Anda sendiri, bukan IP Cloudflare.
 
 ## Menerapkan Ratelimit di Nginx
+Satu catatan keamanan penting: jika menggunakan Cloudflare, jangan langsung menggunakan $binary_remote_addr sebelum mengatur set_real_ip_from dan real_ip_header dengan benar. Kalau tidak, seluruh pengunjung bisa terbaca sebagai satu IP Cloudflare dan terkena rate limit bersama-sama.
+
+Saran saya: mulai dari rate limit Nginx terlebih dahulu, lalu integrasikan Fail2ban setelah log-nya tervalidasi. Ini lebih mudah untuk troubleshooting dan mengurangi risiko salah blokir.
+
 ### 1. Konfigurasi rate limit di Nginx
 Setelah Hasilnya menunjukan IP publik Anda sendiri, bukan IP Cloudflare, Buka file konfigurasi utama Nginx:
 ```
@@ -251,14 +255,10 @@ Penjelasan:
 
 |Parameter | Fungsi|
 |---------|------|
-|$binary_remote_addr | Identifikasi berdasarkan IP client
-
+|$binary_remote_addr | Identifikasi berdasarkan IP client|
 |zone=login_limit:10m | Memori penyimpanan counter|
-
 |rate=5r/m | Maksimal rata-rata 5 request/menit|
-
 |rate=10r/s | Maksimal rata-rata 10 request/detik|
-
 |rate=30r/s | Maksimal rata-rata 30 request/detik|
 
 ### 2. Terapkan pada endpoint login
