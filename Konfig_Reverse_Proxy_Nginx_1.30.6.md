@@ -198,6 +198,8 @@ limit_conn_zone $binary_remote_addr
     zone=connection_limit:10m;
 ```
 ## Cara Cek real Ip Cloudflare sudah berjalan atau belum
+buat sementara endpoint untuk melihat IP yang dikenali Nginx
+
 Tambahkan ini di salah satu konfigurasi di /etc/nginx/conf.d/salahsatuconfig.conf
 ```
     location = /check-ip {
