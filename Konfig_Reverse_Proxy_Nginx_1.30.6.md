@@ -469,19 +469,31 @@ proxy_read_timeout 120s;
 ```
 Kemudian konfigurasi virtualhost
 ```
-# Login
+# Halaman login
 location = /login {
-    limit_req zone=login_limit burst=3 nodelay;
+
+    limit_req zone=general_limit burst=50 nodelay;
     limit_req_status 429;
-    # Include Snippets
+
     include /etc/nginx/snippets/app1-backend.conf;
 }
 
-# General
+# Proses autentikasi
+location = /login/verifikasi {
+
+    limit_req zone=login_limit burst=3 nodelay;
+    limit_req_status 429;
+
+    include /etc/nginx/snippets/app1-backend.conf;
+}
+
+
+# Halaman dan endpoint lainnya
 location / {
+
     limit_req zone=general_limit burst=50 nodelay;
     limit_req_status 429;
-    # Include Snippets
+
     include /etc/nginx/snippets/app1-backend.conf;
 }
 ```
