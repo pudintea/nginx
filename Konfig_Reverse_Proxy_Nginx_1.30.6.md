@@ -342,7 +342,7 @@ Monitoring:
 ```
 sudo tail -f /var/log/nginx/rate-limit.log
 ```
-### COntoh Penerapan pada Virtualhost
+### Contoh Penerapan pada Virtualhost
 ```
 server {
 
@@ -375,5 +375,55 @@ server {
 }
 ```
 
+### Agar configurasi tidak berulang, Menggunakan include (rekomendasi)
+Buat Folder dulu
+```
+mkdir -d /etc/nginx/snippets
+```
+Buat snippeets khusus
+```
+nano /etc/nginx/snippets/app1-backend.conf
+```
+Masukan kode nya dan arahkan ke server backend
+```
+# Ganti port 3000 dengan port tempat aplikasi backend Anda berjalan
+proxy_pass http://127.0.0.1:3000;
+
+# Meneruskan informasi klien ke server backend
+proxy_set_header Host $host;
+proxy_set_header X-Real-IP $remote_addr;
+proxy_set_header X-Forwarded-For $remote_addr;
+proxy_set_header X-Forwarded-Proto $scheme;
+proxy_set_header X-Forwarded-Host $host;
+proxy_set_header X-Forwarded-Port $server_port;
+
+# WebSocket support
+proxy_http_version 1.1;
+proxy_set_header Upgrade $http_upgrade;
+proxy_set_header Connection $connection_upgrade;
+
+# Timeout
+proxy_connect_timeout 10s;
+proxy_send_timeout 120s;
+proxy_read_timeout 120s;
+```
+Kemudian konfigurasi virtualhost
+```
+# Login
+location = /login {
+    limit_req zone=login_limit burst=3 nodelay;
+    limit_req_status 429;
+    # Include Snippets
+    include /etc/nginx/snippets/app1-backend.conf;
+}
+
+# General
+location / {
+    limit_req zone=general_limit burst=50 nodelay;
+    limit_req_status 429;
+    # Include Snippets
+    include /etc/nginx/snippets/app1-backend.conf;
+}
+```
 
 ## BY PUDIN SAEPUDIN
