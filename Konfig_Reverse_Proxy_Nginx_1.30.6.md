@@ -219,7 +219,129 @@ https://namadomainya.com/check-ip
 ```
 Hasilnya harus menunjukkan IP publik Anda sendiri, bukan IP Cloudflare.
 
+## Menerapkan Ratelimit di Nginx
+### 1. Konfigurasi rate limit di Nginx
+Setelah Hasilnya menunjukan IP publik Anda sendiri, bukan IP Cloudflare, Buka file konfigurasi utama Nginx:
+```
+sudo nano /etc/nginx/nginx.conf
+```
+Tambahkan konfigurasi berikut di dalam blok http { }, bukan di dalam server { }.
+```
+http {
 
+    # Rate limit untuk endpoint login
+    limit_req_zone $binary_remote_addr
+        zone=login_limit:10m
+        rate=5r/m;
+
+    # Rate limit untuk API
+    limit_req_zone $binary_remote_addr
+        zone=api_limit:10m
+        rate=10r/s;
+
+    # Rate limit untuk halaman umum
+    limit_req_zone $binary_remote_addr
+        zone=general_limit:10m
+        rate=30r/s;
+
+    # Konfigurasi lainnya...
+}
+```
+Penjelasan:
+
+|Parameter | Fungsi|
+|---------|------|
+|$binary_remote_addr | Identifikasi berdasarkan IP client
+
+|zone=login_limit:10m | Memori penyimpanan counter|
+
+|rate=5r/m | Maksimal rata-rata 5 request/menit|
+
+|rate=10r/s | Maksimal rata-rata 10 request/detik|
+
+|rate=30r/s | Maksimal rata-rata 30 request/detik|
+
+### 2. Terapkan pada endpoint login
+Contohnya website memiliki endpoint /login.
+
+Di dalam blok server { }, tambahkan:
+```
+server {
+    listen 80;
+    server_name example.com;
+
+    location = /login {
+        limit_req zone=login_limit burst=3 nodelay;
+        limit_req_status 429;
+        proxy_pass http://127.0.0.1:3000;
+    }
+}
+```
+Dengan konfigurasi tersebut:
+- Request login dibatasi rata-rata 5 request per menit per IP.
+- Tersedia toleransi burst sebanyak 3 request.
+- Request yang melebihi batas akan menerima HTTP 429.
+- nodelay membuat request burst yang masih diperbolehkan diproses langsung.
+Catatan: burst=3 bukan berarti pengguna mendapat tambahan tiga request setiap menit. Itu adalah kapasitas antrean burst.
+
+### 3. Terapkan pada API
+Contoh endpoint API:
+```
+location /api/ {
+    limit_req zone=api_limit burst=20 nodelay;
+    limit_req_status 429;
+    proxy_pass http://127.0.0.1:3000;
+}
+```
+API mendapatkan batas rata-rata 10 request per detik per IP dengan toleransi burst 20 request.
+
+### 4. Terapkan pada halaman umum
+```
+location / {
+    limit_req zone=general_limit burst=50 nodelay;
+    limit_req_status 429;
+    proxy_pass http://127.0.0.1:3000;
+}
+```
+Untuk halaman umum, batasnya lebih longgar agar pengguna normal tidak mudah terkena pembatasan.
+
+5. Buat custom log untuk monitoring
+Tambahkan di dalam blok http { }:
+```
+log_format rate_limit
+    '$remote_addr - [$time_local] '
+    '"$request" $status '
+    'limit_req=$limit_req_status';
+
+access_log /var/log/nginx/rate-limit.log rate_limit;
+```
+Nantinya kita bisa melihat request yang terkena rate limit.
+
+Contoh:
+```
+192.168.1.10 - [01/Jan/2027:10:00:00]
+"POST /login HTTP/1.1" 429 limit_req=REJECTED
+```
+Status yang bisa muncul:
+- PASSED: request normal.
+- DELAYED: request ditunda.
+- REJECTED: request ditolak.
+- DELAYED_DRY_RUN: simulasi request yang seharusnya ditunda.
+- REJECTED_DRY_RUN: simulasi request yang seharusnya ditolak.
+
+6. Test dan reload Nginx
+Sebelum menerapkan konfigurasi:
+```
+sudo nginx -t
+```
+Jika hasilnya OK:
+```
+sudo systemctl reload nginx
+```
+Monitoring:
+```
+sudo tail -f /var/log/nginx/rate-limit.log
+```
 
 
 
