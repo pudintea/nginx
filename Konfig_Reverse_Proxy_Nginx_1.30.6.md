@@ -305,17 +305,77 @@ location / {
 ```
 Untuk halaman umum, batasnya lebih longgar agar pengguna normal tidak mudah terkena pembatasan.
 
-5. Buat custom log untuk monitoring
+### 5. Buat custom log untuk monitoring
 Tambahkan di dalam blok http { }:
 ```
+sudo nano /etc/nginx/nginx.conf
+```
+```
 log_format rate_limit
-    '$remote_addr - [$time_local] '
-    '"$request" $status '
-    'limit_req=$limit_req_status';
-
+    '$remote_addr '
+    'proxy=$realip_remote_addr '
+    '[$time_local] '
+    '"$request" '
+    'status=$status '
+    'limit_req=$limit_req_status '
+    'host=$host';
 access_log /var/log/nginx/rate-limit.log rate_limit;
 ```
+Contoh Lengkapnya :
+```
+http {
+    # ==========================
+    # RATE LIMIT ZONE
+    # ==========================
+
+    limit_req_zone $binary_remote_addr
+        zone=login_limit:10m
+        rate=5r/m;
+
+    limit_req_zone $binary_remote_addr
+        zone=api_limit:10m
+        rate=10r/s;
+
+    limit_req_zone $binary_remote_addr
+        zone=general_limit:10m
+        rate=30r/s;
+
+
+    # ==========================
+    # RATE LIMIT LOG
+    # ==========================
+
+    log_format rate_limit
+        '$remote_addr '
+        'proxy=$realip_remote_addr '
+        '[$time_local] '
+        '"$request" '
+        'status=$status '
+        'limit_req=$limit_req_status '
+        'host=$host';
+    access_log /var/log/nginx/rate-limit.log rate_limit;
+
+
+    # Konfigurasi lainnya
+    include /etc/nginx/conf.d/*.conf;
+    include /etc/nginx/sites-enabled/*;
+
+}
+```
 Nantinya kita bisa melihat request yang terkena rate limit.
+
+Kemudian monitoring:
+```
+sudo tail -f /var/log/nginx/rate-limit.log
+```
+Jika hanya ingin melihat request yang ditolak:
+```
+sudo grep 'REJECTED' /var/log/nginx/rate-limit.log
+```
+Melihat jumlah request yang ditolak:
+```
+sudo grep -c 'REJECTED' /var/log/nginx/rate-limit.log
+```
 
 Contoh:
 ```
