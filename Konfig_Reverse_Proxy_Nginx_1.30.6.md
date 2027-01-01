@@ -215,5 +215,10 @@ atau langsung di browser
 ```
 https://namadomainya.com/check-ip
 ```
+Hasilnya harus menunjukkan IP publik Anda sendiri, bukan IP Cloudflare.
+
+
+
+
 
 ## BY PUDIN SAEPUDIN
