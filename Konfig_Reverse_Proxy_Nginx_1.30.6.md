@@ -197,7 +197,23 @@ limit_req_zone $binary_remote_addr
 limit_conn_zone $binary_remote_addr
     zone=connection_limit:10m;
 ```
+## Cara Cek real Ip Cloudflare sudah berjalan atau belum
+Tambahkan ini di salah satu konfigurasi di /etc/nginx/conf.d/salahsatuconfig.conf
+```
+    location = /check-ip {
+        default_type text/plain;
+        return 200 "$remote_addr\n";
+    }
+```
+Bisa aksess menggunakan 
+```
+curl https://namadomainya.com/check-ip
 
-
+curl -s https://namadomainya.com/check-ip
+```
+atau langsung di browser
+```
+https://namadomainya.com/check-ip
+```
 
 ## BY PUDIN SAEPUDIN
