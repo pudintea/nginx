@@ -342,7 +342,38 @@ Monitoring:
 ```
 sudo tail -f /var/log/nginx/rate-limit.log
 ```
+### COntoh Penerapan pada Virtualhost
+```
+server {
 
+    listen 443 ssl;
+    server_name example.com;
+
+    # Login
+    location = /login {
+        limit_req zone=login_limit burst=3 nodelay;
+        limit_req_status 429;
+
+        # Konfigurasi aplikasi Anda
+    }
+
+    # API
+    location /api/ {
+        limit_req zone=api_limit burst=20 nodelay;
+        limit_req_status 429;
+
+        # Konfigurasi aplikasi Anda
+    }
+
+    # Halaman umum
+    location / {
+        limit_req zone=general_limit burst=50 nodelay;
+        limit_req_status 429;
+
+        # Konfigurasi aplikasi Anda
+    }
+}
+```
 
 
 ## BY PUDIN SAEPUDIN
