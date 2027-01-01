@@ -90,12 +90,13 @@ sudo fail2ban-client get nginx-bruteforce banip
 
 Saya menyarankan beberapa filter terpisah supaya deteksi lebih akurat:
 
-Jail | Deteksi
-nginx-login | Brute-force login
-nginx-404 | Scanning URL berulang
-nginx-badbots | Bot mencurigakan
-nginx-limit-req | Request berlebihan
-nginx-xmlrpc | Percobaan akses XML-RPC WordPress
+|Jail | Deteksi|
+|---------|------|
+|nginx-login | Brute-force login|
+|nginx-404 | Scanning URL berulang|
+|nginx-badbots | Bot mencurigakan|
+|nginx-limit-req | Request berlebihan|
+|nginx-xmlrpc | Percobaan akses XML-RPC WordPress|
 
 Penting: HTTP 401/403 saja belum tentu menandakan brute-force. Sebaiknya filter hanya menghitung endpoint autentikasi, bukan seluruh request gagal. Pastikan juga Nginx mencatat IP client asli dengan benar jika berada di belakang Cloudflare atau reverse proxy.
 
